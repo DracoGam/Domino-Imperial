@@ -46,14 +46,16 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
 
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: {
-    headers: {
-      'User-Agent': 'aistudio-build',
+function getAiClient(): GoogleGenAI {
+  return new GoogleGenAI({
+    apiKey: process.env.GEMINI_API_KEY,
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      },
     },
-  },
-});
+  });
+}
 
 // ============================================================================
 // Server-Authoritative Multiplayer Rooms
@@ -750,7 +752,7 @@ async function startServer() {
       const cleanPrompt = (prompt || 'Warm Caribbean acoustic lounge bolero and salsa percussion for a domino club table').slice(0, 400);
       const model = tier === 'pro' ? 'lyria-3-pro-preview' : 'lyria-3-clip-preview';
 
-      const response = await ai.models.generateContentStream({
+      const response = await getAiClient().models.generateContentStream({
         model,
         contents: cleanPrompt,
       });
@@ -828,7 +830,7 @@ async function startServer() {
       }
       parts.push({ text: cleanPrompt });
 
-      const response = await ai.models.generateContent({
+      const response = await getAiClient().models.generateContent({
         model,
         contents: { parts },
         config: {
